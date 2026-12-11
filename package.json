@@ -1,0 +1,38 @@
+{
+  "name": "time-ia",
+  "version": "1.0.0",
+  "description": "Claude, GPT e Muse trabalhando juntos como um time, usando as suas próprias contas",
+  "scripts": {
+    "start": "node bin/time-ia.mjs",
+    "verificar": "node bin/time-ia.mjs verificar",
+    "test": "node --test test/*.test.mjs",
+    "instalar": "node instalar/skills.mjs && node instalar/mcps.mjs",
+    "skills": "node instalar/skills.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "puppeteer-core": "^26.1.0"
+  },
+  "type": "module",
+  "bin": {
+    "time-ia": "bin/time-ia.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "João Paulo (@joaopauloibes)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joaopaulobes/time-ia.git"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "instalar",
+    "skills",
+    "time.config.json",
+    "README.md",
+    "LICENSE"
+  ]
+}

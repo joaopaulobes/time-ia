@@ -1,0 +1,60 @@
+{
+  "coordenador": "claude",
+  "revisor": "gpt",
+  "modoPadrao": "executar",
+  "pastaDeProjetos": "~/Projetos",
+  "permissaoClaude": "acceptEdits",
+  "ferramentasLiberadas": [
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "Glob",
+    "Grep",
+    "WebFetch",
+    "WebSearch",
+    "Skill",
+    "Agent",
+    "Task",
+    "TodoWrite",
+    "NotebookEdit",
+    "mcp__time",
+    "mcp__chrome-meu",
+    "mcp__chrome-devtools"
+  ],
+  "tempoMaxExecucao": 5400000,
+  "tempoMaxDelegacao": 1800000,
+  "rodadasDeDebate": 1,
+  "revisaoFinal": true,
+  "pastaDeTrabalho": "trabalho",
+  "porta": 4747,
+  "limiteContexto": 14000,
+  "limiteContextoMuse": 6000,
+  "ferramentasDeEntrega": [
+    "Read",
+    "Write",
+    "Edit",
+    "Glob"
+  ],
+  "agentes": {
+    "claude": {
+      "ativo": true,
+      "nome": "Claude",
+      "papel": "coordenador e executor: planeja, divide o trabalho, escreve e grava a entrega final",
+      "modelo": null
+    },
+    "gpt": {
+      "ativo": true,
+      "nome": "GPT",
+      "papel": "analista, engenheiro e revisor crítico: raciocínio, código, números, testes; acha furos e riscos",
+      "modelo": null,
+      "navegador": true
+    },
+    "muse": {
+      "ativo": true,
+      "nome": "Muse",
+      "papel": "criativo e social: ideias, copy, ângulos de conteúdo, voz de marca e Instagram; conhece o contexto pessoal do dono",
+      "modelo": null
+    }
+  }
+}

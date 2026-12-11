@@ -1,0 +1,213 @@
+{
+  "_sobre": "Skills de terceiros instaladas pelo Time de IA direto do repositório original de cada autor (nada é copiado para cá). Licença e créditos ficam com cada autor.",
+  "pacotes": [
+    {
+      "id": "JimLiu_baoyu-skills",
+      "repo": "https://github.com/JimLiu/baoyu-skills.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "baoyu-xhs-images": "skills/baoyu-xhs-images",
+        "baoyu-cover-image": "skills/baoyu-cover-image",
+        "baoyu-infographic": "skills/baoyu-infographic",
+        "baoyu-slide-deck": "skills/baoyu-slide-deck",
+        "baoyu-article-illustrator": "skills/baoyu-article-illustrator",
+        "baoyu-image-gen": "skills/baoyu-image-gen",
+        "baoyu-compress-image": "skills/baoyu-compress-image",
+        "baoyu-diagram": "skills/baoyu-diagram",
+        "baoyu-comic": "skills/baoyu-comic"
+      }
+    },
+    {
+      "id": "Leonxlnx_taste-skill",
+      "repo": "https://github.com/Leonxlnx/taste-skill.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "design-taste-frontend": "skills/taste-skill"
+      }
+    },
+    {
+      "id": "Nutlope_hallmark",
+      "repo": "https://github.com/Nutlope/hallmark.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "hallmark": "skills/hallmark"
+      }
+    },
+    {
+      "id": "Tejashmakwana_motionmaxxing",
+      "repo": "https://github.com/Tejashmakwana/motionmaxxing.git",
+      "branch": "main",
+      "licenca": "Apache-2.0",
+      "skills": {
+        "motionmaxxing": "."
+      }
+    },
+    {
+      "id": "anthropics_skills",
+      "repo": "https://github.com/anthropics/skills.git",
+      "branch": "main",
+      "licenca": "ver repositório",
+      "skills": {
+        "canvas-design": "skills/canvas-design",
+        "frontend-design": "skills/frontend-design",
+        "skill-creator": "skills/skill-creator",
+        "webapp-testing": "skills/webapp-testing",
+        "mcp-builder": "skills/mcp-builder",
+        "theme-factory": "skills/theme-factory",
+        "web-artifacts-builder": "skills/web-artifacts-builder",
+        "algorithmic-art": "skills/algorithmic-art"
+      }
+    },
+    {
+      "id": "bangtutorial_bang-motion",
+      "repo": "https://github.com/bangtutorial/bang-motion.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "bang-motion": "."
+      }
+    },
+    {
+      "id": "browser-use_video-use",
+      "repo": "https://github.com/browser-use/video-use.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "video-use": ".",
+        "manim-video": "skills/manim-video"
+      }
+    },
+    {
+      "id": "coreyhaines31_marketingskills",
+      "repo": "https://github.com/coreyhaines31/marketingskills.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "ad-creative": "skills/ad-creative",
+        "copywriting": "skills/copywriting",
+        "social-content": "skills/social"
+      }
+    },
+    {
+      "id": "diffusionstudio_lottie",
+      "repo": "https://github.com/diffusionstudio/lottie.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "text-to-lottie": "skills/text-to-lottie"
+      }
+    },
+    {
+      "id": "heygen-com_hyperframes",
+      "repo": "https://github.com/heygen-com/hyperframes.git",
+      "branch": "main",
+      "licenca": "ver repositório",
+      "skills": {
+        "hyperframes": "skills/hyperframes",
+        "hyperframes-cli": "skills/hyperframes-cli",
+        "hyperframes-registry": "skills/hyperframes-registry",
+        "media-use": "skills/media-use",
+        "reverse-any-video": "skills/reverse-any-video",
+        "style-sampling": "skills/style-sampling",
+        "slideshow": "skills/slideshow"
+      }
+    },
+    {
+      "id": "iart-ai_motion-skills",
+      "repo": "https://github.com/iart-ai/motion-skills.git",
+      "branch": "master",
+      "licenca": "MIT",
+      "skills": {
+        "animation-principles": "skills/animation-principles",
+        "motion-art-direction": "skills/motion-art-direction",
+        "chart-animation": "skills/chart-animation",
+        "lower-thirds": "skills/lower-thirds",
+        "talking-head-b-roll": "skills/talking-head-b-roll",
+        "animated-infographic": "skills/animated-infographic"
+      }
+    },
+    {
+      "id": "nextlevelbuilder_ui-ux-pro-max-skill",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "ui-ux-pro-max": ".claude/skills/ui-ux-pro-max",
+        "banner-design": ".claude/skills/banner-design"
+      }
+    },
+    {
+      "id": "remotion-dev_skills",
+      "repo": "https://github.com/remotion-dev/skills.git",
+      "branch": "main",
+      "licenca": "ver repositório",
+      "skills": {
+        "remotion-best-practices": "skills/remotion-best-practices",
+        "remotion-captions": "skills/remotion-captions",
+        "remotion-create": "skills/remotion-create",
+        "remotion-docs": "skills/remotion-docs",
+        "remotion-elements": "skills/remotion-elements",
+        "remotion-interactivity": "skills/remotion-interactivity",
+        "remotion-maps": "skills/remotion-maps",
+        "remotion-markup": "skills/remotion-markup",
+        "remotion-multimedia": "skills/remotion-multimedia",
+        "remotion-render": "skills/remotion-render",
+        "remotion-studio": "skills/remotion-studio",
+        "remotion-upgrade": "skills/remotion-upgrade"
+      }
+    },
+    {
+      "id": "social-media-skills_skills",
+      "repo": "https://github.com/social-media-skills/skills.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "carousel-writer": "skills/carousel-writer",
+        "hook-writer": "skills/hook-writer",
+        "caption-writer": "skills/caption-writer",
+        "brand-profile": "skills/brand-profile",
+        "voice-builder": "skills/voice-builder",
+        "content-pillars": "skills/content-pillars",
+        "content-calendar": "skills/content-calendar",
+        "batch-content-plan": "skills/batch-content-plan",
+        "design-and-templates": "skills/design-and-templates",
+        "quote-cards-and-text-graphics": "skills/quote-cards-and-text-graphics",
+        "infographic-and-data-viz": "skills/infographic-and-data-viz",
+        "thumbnail-design": "skills/thumbnail-design",
+        "image-prompt": "skills/image-prompt",
+        "nano-banana": "skills/nano-banana",
+        "reels-script": "skills/reels-script",
+        "short-form-video-script": "skills/short-form-video-script",
+        "instagram-growth": "skills/instagram-growth",
+        "cross-platform-repurposing": "skills/cross-platform-repurposing",
+        "platform-specs-and-validation": "skills/platform-specs-and-validation",
+        "viral-reverse-engineering": "skills/viral-reverse-engineering",
+        "scripting-and-storyboarding": "skills/scripting-and-storyboarding",
+        "linkedin-post-writer": "skills/linkedin-post-writer",
+        "tiktok-photo-mode": "skills/tiktok-photo-mode",
+        "trend-jacking": "skills/trend-jacking"
+      }
+    },
+    {
+      "id": "vincentsch_explainroo",
+      "repo": "https://github.com/vincentsch/explainroo.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "explainroo": "skills/explainroo"
+      }
+    },
+    {
+      "id": "yanliudesign_mono-color-skill",
+      "repo": "https://github.com/yanliudesign/mono-color-skill.git",
+      "branch": "main",
+      "licenca": "MIT",
+      "skills": {
+        "mono-color": "."
+      }
+    }
+  ]
+}
