@@ -14,7 +14,7 @@ Você escolhe o projeto e descreve a tarefa. O Claude conduz com **tudo** o que 
 ![Windows](https://img.shields.io/badge/Windows-ok-0078D4?logo=windows)
 ![Skills](https://img.shields.io/badge/skills-81-8E5CF7)
 
-Criado por **João Paulo — [@joaopauloibes](https://instagram.com/joaopauloibes)**
+Criado por **João Paulo — [@joaopaulobes](https://instagram.com/joaopaulobes)**
 
 </div>
 
@@ -330,10 +330,10 @@ Uma dependência só (`puppeteer-core`, para falar com o Chrome). Sem framework,
 
 ## 🙏 Créditos
 
-- **Criação:** João Paulo — [@joaopauloibes](https://instagram.com/joaopauloibes)
+- **Criação:** João Paulo — [@joaopaulobes](https://instagram.com/joaopaulobes)
 - Claude Code (Anthropic), Codex CLI (OpenAI), Muse (Meta) e [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp).
 - Os autores das skills listadas em [Pacote de skills](#-pacote-de-skills).
 
 ## 📄 Licença
 
-MIT © João Paulo (@joaopauloibes). Veja [LICENSE](LICENSE).
+MIT © João Paulo (@joaopaulobes). Veja [LICENSE](LICENSE).

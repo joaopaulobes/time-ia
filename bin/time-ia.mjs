@@ -20,7 +20,7 @@ for (let i = 0; i < args.length; i++) {
 if (projeto === '.') projeto = process.cwd();
 
 if (args[0] === '--help' || args[0] === '-h' || args[0] === 'ajuda') {
-  console.log(`Time de IA — Claude, GPT e Muse trabalhando juntos (por João Paulo — @joaopauloibes)
+  console.log(`Time de IA — Claude, GPT e Muse trabalhando juntos (por João Paulo — @joaopaulobes)
 
   time-ia                              abre a tela do time
   time-ia "tarefa"                     o time executa a tarefa (pasta de trabalho própria)

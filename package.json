@@ -20,7 +20,7 @@
   "engines": {
     "node": ">=20"
   },
-  "author": "João Paulo (@joaopauloibes)",
+  "author": "João Paulo (@joaopaulobes)",
   "repository": {
     "type": "git",
     "url": "https://github.com/joaopaulobes/time-ia.git"

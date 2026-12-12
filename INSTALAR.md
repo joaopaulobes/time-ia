@@ -1,7 +1,7 @@
 # Instalação guiada do Time de IA (para o Claude Code seguir)
 
 > Este arquivo é lido pelo **Claude Code** de quem comprou o Time de IA.
-> Criado por **João Paulo — @joaopauloibes**.
+> Criado por **João Paulo — @joaopaulobes**.
 >
 > Se você é uma pessoa lendo: basta colar no seu Claude Code
 > `Instale o Time de IA seguindo https://github.com/joaopaulobes/time-ia/blob/main/INSTALAR.md`
@@ -149,4 +149,4 @@ Termine dizendo:
 > digitar `time-ia`. No modo **Executar**, escolha uma pasta em Projetos e o time
 > trabalha de verdade dentro dela.
 >
-> Time de IA, criado por João Paulo — @joaopauloibes
+> Time de IA, criado por João Paulo — @joaopaulobes

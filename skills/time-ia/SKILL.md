@@ -5,7 +5,7 @@ description: Coloca Claude, GPT (Codex) e Muse para trabalhar juntos como um tim
 
 # Time de IA — Claude, GPT e Muse trabalhando juntos
 
-Criado por **João Paulo — @joaopauloibes**.
+Criado por **João Paulo — @joaopaulobes**.
 
 O comando `time-ia` sobe uma tela local (http://127.0.0.1:4747) onde as três IAs
 trabalham juntas e você assiste tudo ao vivo: quem está falando, o que cada uma pediu
