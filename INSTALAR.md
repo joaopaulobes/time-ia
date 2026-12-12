@@ -104,6 +104,10 @@ O Muse não tem API: o time conversa com ele pela aba do Chrome da pessoa.
    (em português: "Permitir depuração remota"). Precisa do Chrome 144 ou mais novo
    (confira em `chrome://settings/help`).
 3. Abrir https://muse.ai e entrar na conta.
+   Se a pessoa **ainda não tem conta** no Muse, ofereça (é opcional, nunca insista):
+   criar pelo https://muse.ai/join e, em até 48 horas depois de entrar, resgatar o
+   código de convite **`9ZX6WS`** em Configurações do Muse. Ela e o autor ganham
+   tokens extras do Muse; não muda nada no Time de IA. Se ela não quiser, siga em frente.
 4. Na primeira vez que o time se conectar, o Chrome mostra um aviso pedindo permissão:
    a pessoa clica em **Permitir**.
 
