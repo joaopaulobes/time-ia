@@ -4,8 +4,9 @@
 // time-ia -p ~/Projetos/x "tarefa"         o time executa dentro do projeto x
 // time-ia --debate "tarefa"             o time debate e entrega um documento
 // time-ia verificar                     confere as três contas
-import { execFile } from 'node:child_process';
-import { iniciarServidor, verificar, carregarConfig } from '../src/servidor.mjs';
+// time-ia atualizar                     baixa a versão nova (também acontece sozinho ao abrir)
+import { execFile, spawn } from 'node:child_process';
+import { verificarAtualizacao, mensagemDaAtualizacao } from '../src/atualizar.mjs';
 
 const COR = { claude: '\x1b[38;5;209m', gpt: '\x1b[38;5;78m', muse: '\x1b[38;5;141m', voce: '\x1b[38;5;75m' };
 const R = '\x1b[0m', CINZA = '\x1b[90m';
@@ -27,6 +28,7 @@ if (args[0] === '--help' || args[0] === '-h' || args[0] === 'ajuda') {
   time-ia -p ~/Projetos/x "tarefa"     o time executa dentro do projeto x (-p . = pasta atual)
   time-ia --debate "tarefa"            o time debate e entrega um documento
   time-ia verificar                    confere as contas do Claude, GPT e Muse
+  time-ia atualizar                    baixa a versão nova (ao abrir, ele já confere sozinho)
   time-ia --version                    mostra a versão`);
   process.exit(0);
 }
@@ -35,6 +37,25 @@ if (args[0] === '--version' || args[0] === '-v') {
   console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
   process.exit(0);
 }
+
+// Atualização: confere o repositório oficial antes de carregar o resto do código.
+// Se atualizou, reabre o próprio comando para já rodar a versão nova.
+if (args[0] === 'atualizar') {
+  const r = await verificarAtualizacao();
+  console.log(mensagemDaAtualizacao(r) || ({ 'em-dia': '✅ O Time de IA já está na versão mais nova.', offline: '⚠️  Sem conexão com o GitHub agora: tente de novo mais tarde.', 'sem-git': '⚠️  Esta pasta não veio do git clone: reinstale seguindo o INSTALAR.md.' }[r.estado]));
+  process.exit(r.estado === 'atualizado' || r.estado === 'em-dia' ? 0 : 1);
+}
+if (!process.env.TIME_SEM_ATUALIZAR && !process.env.TIME_ATUALIZADO) {
+  const r = await verificarAtualizacao().catch(() => ({ estado: 'erro' }));
+  const msg = mensagemDaAtualizacao(r);
+  if (msg) console.log(msg + '\n');
+  if (r.estado === 'atualizado') {
+    const filho = spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, TIME_ATUALIZADO: '1' } });
+    filho.on('exit', code => process.exit(code ?? 0));
+    await new Promise(() => {});
+  }
+}
+const { iniciarServidor, verificar, carregarConfig } = await import('../src/servidor.mjs');
 
 if (args[0] === 'verificar') {
   const s = await verificar();

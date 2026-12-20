@@ -50,7 +50,8 @@ Clone o repositório na pasta do usuário:
 - Mac: `git clone https://github.com/joaopaulobes/time-ia.git ~/time-ia`
 - Windows: `git clone https://github.com/joaopaulobes/time-ia.git $HOME\time-ia`
 
-Se a pasta já existir, entre nela e rode `git pull` (é uma atualização).
+Se a pasta já existir, entre nela e rode `git pull` (é uma atualização). A partir da versão 1.1.0 o
+`time-ia` também se atualiza sozinho toda vez que é aberto.
 
 Depois, dentro da pasta `time-ia`:
 
