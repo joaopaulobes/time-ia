@@ -97,6 +97,9 @@ footer{display:flex;flex-direction:column;align-items:center;gap:12px}
 .composer textarea{flex:1;resize:none;border:0;background:none;color:#fff;font:15px/1.45 var(--sf);padding:9px 0;max-height:140px;outline:none}
 .composer textarea::placeholder{color:rgba(235,235,245,.45)}
 .composer{padding-left:8px}
+.clip{flex:none;align-self:center;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:grid;place-items:center}.clip:hover{background:rgba(255,255,255,.16)}.clip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.anexos{display:flex;flex-wrap:wrap;gap:6px;width:min(100%,1080px)}.anexos:empty{display:none}.anx{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:12px;font-size:12px;color:#fff;max-width:220px}.anx img{width:32px;height:32px;object-fit:cover;border-radius:8px}.anx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.anx button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px;line-height:1}
+body.arrastando .composer{outline:2px dashed rgba(77,155,255,.8);outline-offset:4px}
 .opts{display:flex;gap:6px;align-self:center;flex:none}
 body.run .opts{display:none}body.run .composer{padding-left:18px}
 .seg2{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.07)}
@@ -260,9 +263,12 @@ body.run .beam{display:block}
         <div class="seg2" id="modo" role="group" aria-label="Modo de trabalho"><button type="button" data-m="executar" aria-pressed="true" title="O time executa de verdade no projeto: skills, terminal, navegador, uma IA chamando a outra">Executar</button><button type="button" data-m="debater" aria-pressed="false" title="O time debate e entrega um documento">Debater</button></div>
         <label class="proj" title="Pasta do projeto onde o time vai trabalhar"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><select id="projeto" aria-label="Projeto"><option value="">sem projeto</option></select></label>
       </div>
+      <button type="button" class="clip" id="clip" title="Anexar imagem ou arquivo (também dá para colar ou arrastar)" aria-label="Anexar arquivo"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.5 8.5"/></svg></button>
+      <input type="file" id="arquivos" multiple hidden accept="image/*,video/*,audio/*,.pdf,.txt,.csv,.md,.json">
       <textarea id="entrada" rows="1" placeholder="Descreva a tarefa para o time…  (Enter envia · Shift+Enter quebra linha)"></textarea>
       <button class="btn pri" id="enviar" type="submit"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="enviar-t">Enviar ao time</span></button>
     </form>
+    <div class="anexos" id="anexos" aria-live="polite"></div>
     <div class="pipe glass" id="pipe">
       <span class="beam"></span>
     </div>
@@ -436,9 +442,24 @@ $('#modo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 fetch('/projetos').then(r=>r.json()).then(({projetos,padrao})=>{for(const p of projetos){const o=document.createElement('option');o.value=p.caminho;o.textContent=p.nome;selProj.append(o)}
  const salvo=localStorage.getItem('time.projeto');if(salvo&&projetos.some(p=>p.caminho===salvo))selProj.value=salvo;if(!localStorage.getItem('time.modo')&&padrao)modo=padrao;marcarModo(modo)});
 selProj.addEventListener('change',()=>localStorage.setItem('time.projeto',selProj.value));
-$('#form').addEventListener('submit',async e=>{e.preventDefault();const texto=ent.value.trim();if(!texto)return;ent.value='';ajustar();
- const r=await fetch('/tarefa',{method:'POST',body:JSON.stringify({texto,modo,projeto:selProj.value||null})}).then(r=>r.json()).catch(()=>({erro:'servidor fora do ar'}));
- if(r.erro){log('mesa','erro: '+r.erro)}else if(r.modo==='intervencao'){log('mesa','recado entregue: o time lê na próxima etapa')}});
+/* anexos: clipe, colar (Ctrl/Cmd+V) ou arrastar para a janela */
+let anexos=[];const MAX_MB=20;
+function mostrarAnexos(){const box=$('#anexos');box.innerHTML='';anexos.forEach((a,i)=>{const d=document.createElement('div');d.className='anx glass';
+ if(a.tipo.startsWith('image/')){const im=document.createElement('img');im.src=a.dados;im.alt='';d.append(im)}
+ const s=document.createElement('span');s.textContent=a.nome;s.title=a.nome;const x=document.createElement('button');x.type='button';x.textContent='×';x.title='Tirar anexo';x.onclick=()=>{anexos.splice(i,1);mostrarAnexos()};d.append(s,x);box.append(d)})}
+function anexar(files){for(const f of files){if(anexos.length>=10){log('mesa','máximo de 10 anexos');break}
+ if(f.size>MAX_MB*1024*1024){log('mesa',`"${f.name}" passa de ${MAX_MB} MB`);continue}
+ const r=new FileReader();r.onload=()=>{anexos.push({nome:f.name||`colado-${anexos.length+1}.png`,tipo:f.type||'',dados:r.result});mostrarAnexos()};r.readAsDataURL(f)}}
+$('#clip').onclick=()=>$('#arquivos').click();
+$('#arquivos').addEventListener('change',e=>{anexar(e.target.files);e.target.value=''});
+ent.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();anexar(fs)}});
+addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('arrastando')}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('arrastando')});
+addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();document.body.classList.remove('arrastando');anexar(e.dataTransfer.files)});
+$('#form').addEventListener('submit',async e=>{e.preventDefault();const texto=ent.value.trim()||(anexos.length?'Veja os anexos.':'');if(!texto)return;
+ const enviados=anexos;ent.value='';ajustar();anexos=[];mostrarAnexos();
+ const r=await fetch('/tarefa',{method:'POST',body:JSON.stringify({texto,modo,projeto:selProj.value||null,anexos:enviados.map(({nome,dados})=>({nome,dados}))})}).then(r=>r.json()).catch(()=>({erro:'servidor fora do ar'}));
+ if(r.erro){log('mesa','erro: '+r.erro);if(enviados.length){anexos=enviados;mostrarAnexos()}}else{if(enviados.length)log('mesa',`${enviados.length} anexo(s) entregue(s) ao time`);if(r.modo==='intervencao')log('mesa','recado entregue: o time lê na próxima etapa')}});
 $('#b-pasta').onclick=()=>fetch('/abrir',{method:'POST'});
 
 /* filtro */

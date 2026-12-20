@@ -21,7 +21,7 @@ export const DEFINICOES = {
     }, required: ['tarefa'] },
   },
   perguntar_ao_muse: {
-    description: 'Pergunta ao Muse (IA da Meta, conta do dono, pelo navegador dele). É o criativo do time e conhece o contexto pessoal e de negócio do dono: marca, Instagram, e-mails, preferências. Use para copy, ideias, tom de voz, nomes, ângulos de conteúdo e "o que o dono acharia disso". Só texto, ~20 s. Ele NÃO vê a sua conversa: mande o contexto.',
+    description: 'Pergunta ao Muse (IA da Meta, conta do dono, pelo navegador dele). É o criativo do time e conhece o contexto pessoal e de negócio do dono: marca, Instagram, e-mails, preferências. Use para copy, ideias, tom de voz, nomes, ângulos de conteúdo e "o que o dono acharia disso". Também pode gerar imagens e vídeos: o time baixa os arquivos para a pasta do trabalho (subpasta midia) e os caminhos voltam no fim da resposta. Texto leva ~20 s; mídia, alguns minutos. Ele NÃO vê a sua conversa: mande o contexto.',
     inputSchema: { type: 'object', properties: { pergunta: { type: 'string' } }, required: ['pergunta'] },
   },
   perguntar_ao_claude: {

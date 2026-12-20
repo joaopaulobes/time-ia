@@ -11,6 +11,7 @@ import { falarClaude } from './agentes/claude.mjs';
 import { falarGpt } from './agentes/gpt.mjs';
 import { perguntarAoMuse, museDisponivel } from './agentes/muse.mjs';
 import { ambienteDaConta, executar } from './agentes/processo.mjs';
+import { salvarAnexos, textoDosAnexos, ehImagem } from './anexos.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sh = executar;
@@ -106,7 +107,7 @@ export async function iniciarServidor({ aoEvento = () => {} } = {}) {
   let configDaSessao = config;
   const url = `http://127.0.0.1:${config.porta}`;
 
-  async function comecar(tarefa, { modo, projeto } = {}) {
+  async function comecar(tarefa, { modo, projeto, anexos = [] } = {}) {
     if (sessao?.rodando) throw new Error('O time ainda está trabalhando na tarefa anterior.');
     const atual = configDaSessao = await carregarConfig();
     modo = modo === 'debater' ? 'debater' : modo === 'executar' ? 'executar' : atual.modoPadrao;
@@ -116,15 +117,18 @@ export async function iniciarServidor({ aoEvento = () => {} } = {}) {
     }
     const pasta = join(RAIZ, atual.pastaDeTrabalho, `${carimbo()}-${slug(tarefa)}`);
     await mkdir(pasta, { recursive: true });
-    sessao = { eventos: [], intervencoes: [], rodando: true, pasta, projeto: projeto || null, modo };
+    const arquivos = await salvarAnexos(pasta, anexos);
+    tarefa += textoDosAnexos(arquivos);
+    sessao = { eventos: [], intervencoes: [], rodando: true, pasta, projeto: projeto || null, modo, anexos: arquivos.length };
     for (const c of clientes) c.write(`data: ${JSON.stringify({ tipo: 'reset' })}\n\n`);
     const trabalho = modo === 'executar'
       ? rodarOrquestra({ tarefa, projeto: sessao.projeto, pastaSessao: pasta, config: atual, emitir, url, deps: DEPS })
-      : rodarMesa({ tarefa, config: atual, falar, emitir, pasta, intervencoes: sessao.intervencoes, reanimar });
+      : rodarMesa({ tarefa, config: atual, falar, emitir, pasta, intervencoes: sessao.intervencoes, reanimar, imagens: arquivos.filter(ehImagem) });
     trabalho.catch(e => emitir({ tipo: 'falhou', texto: e.message })).finally(() => { sessao.rodando = false; });
   }
 
-  const corpo = req => new Promise(r => { let b = ''; req.on('data', d => b += d); req.on('end', () => { try { r(JSON.parse(b || '{}')); } catch { r({}); } }); });
+  // limite folgado: anexos chegam em base64 (até 10 arquivos de 20 MB)
+  const corpo = req => new Promise(r => { let b = ''; req.on('data', d => { b += d; if (b.length > 300 * 1024 * 1024) req.destroy(); }); req.on('end', () => { try { r(JSON.parse(b || '{}')); } catch { r({}); } }); });
   const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
 
   const servidor = createServer(async (req, res) => {
@@ -149,14 +153,16 @@ export async function iniciarServidor({ aoEvento = () => {} } = {}) {
         return json(res, 200, status);
       }
       if (req.method === 'POST' && url.pathname === '/tarefa') {
-        const { texto, modo, projeto } = await corpo(req);
+        const { texto, modo, projeto, anexos } = await corpo(req);
         if (!texto?.trim()) return json(res, 400, { erro: 'tarefa vazia' });
         if (sessao?.rodando) {
-          sessao.intervencoes.push(texto.trim());
+          const extras = await salvarAnexos(sessao.pasta, anexos, (sessao.anexos || 0) + 1);
+          sessao.anexos = (sessao.anexos || 0) + extras.length;
+          sessao.intervencoes.push(texto.trim() + textoDosAnexos(extras));
           if (sessao.modo === 'executar') emitir({ tipo: 'recado', texto: texto.trim() });
           return json(res, 200, { ok: true, modo: 'intervencao' });
         }
-        await comecar(texto.trim(), { modo, projeto });
+        await comecar(texto.trim(), { modo, projeto, anexos });
         return json(res, 200, { ok: true, modo: 'tarefa' });
       }
       if (req.method === 'POST' && url.pathname === '/interno/ferramenta') {
