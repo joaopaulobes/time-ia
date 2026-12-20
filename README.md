@@ -8,7 +8,7 @@ Você escolhe o projeto e descreve a tarefa. O Claude conduz com **tudo** o que 
 
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-1-blue)
-![Testes](https://img.shields.io/badge/testes-28%20verdes-30D158)
+![Testes](https://img.shields.io/badge/testes-44%20verdes-30D158)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
 ![Mac](https://img.shields.io/badge/macOS-ok-000?logo=apple)
 ![Windows](https://img.shields.io/badge/Windows-ok-0078D4?logo=windows)
@@ -34,6 +34,7 @@ Criado por **João Paulo — [@joaopaulobes](https://instagram.com/joaopaulobes)
 - [🚀 Instalação](#-instalação)
 - [🧰 Pacote de skills](#-pacote-de-skills)
 - [🕹️ Uso](#️-uso)
+- [🔄 Atualizações](#-atualizações)
 - [⚙️ Configuração](#️-configuração)
 - [🛟 Redundância](#-redundância)
 - [🏗️ Arquitetura](#️-arquitetura)
@@ -204,7 +205,12 @@ time-ia "Pesquise e resuma X"                  # executa sem projeto (pasta pró
 time-ia --debate "5 ideias de reels sobre X"   # modo debate
 time-ia "use tom informal"                     # com o time rodando: vira recado
 time-ia verificar                              # confere as três contas
+time-ia atualizar                              # baixa a versão nova agora
 ```
+
+**Anexos:** na tela, use o clipe 📎, cole (Ctrl/Cmd+V) ou arraste imagens, PDFs e arquivos para a caixa da tarefa (até 10, 20 MB cada). Eles vão para `trabalho/<tarefa>/anexos/`: o Claude abre e lê, e o GPT recebe as imagens direto.
+
+**Mídia do Muse:** quando o Muse gera imagem ou vídeo, o time baixa o arquivo para `trabalho/<tarefa>/midia/` e segue o trabalho com o caminho dele. Nada fica só como link.
 
 | Comando | O que faz |
 |---|---|
@@ -212,8 +218,26 @@ time-ia verificar                              # confere as três contas
 | `npm run verificar` | o mesmo que `time-ia verificar` |
 | `npm run instalar` | instala o pacote de skills e os navegadores no Claude Code |
 | `npm run skills` | só o pacote de skills (também atualiza) |
-| `npm test` | roda os testes (protocolo, MCP, Windows) |
+| `npm test` | roda os testes (protocolo, MCP, anexos, atualização, Windows) |
+| `time-ia atualizar` | baixa a versão nova na hora |
 | `time-ia --help` | mostra os comandos |
+
+## 🔄 Atualizações
+
+Toda vez que você abre o `time-ia`, ele confere o repositório oficial e, se houver versão nova, **se atualiza sozinho** e mostra o que mudou:
+
+```
+✨ Time de IA atualizado (2 novidades):
+   • anexos no painel, mídia do muse salva no disco e nova tentativa nas chamadas entre ias
+   • atualização automática ao abrir
+```
+
+- **Seu trabalho fica intacto:** a pasta `trabalho/` e o `time.config.local.json` nunca são tocados.
+- **Se você alterou arquivos do Time de IA**, ele avisa e não sobrescreve nada: guarde suas mudanças e rode `time-ia atualizar`.
+- **Sem internet**, ele só segue na versão que você tem.
+- Para desligar: `TIME_SEM_ATUALIZAR=1 time-ia`.
+
+Instalou antes da versão 1.1.0? Rode uma vez dentro da pasta do Time de IA: `git pull` (ou cole de novo a frase de instalação no Claude Code). Daí em diante, ele se atualiza sozinho.
 
 ## ⚙️ Configuração
 
@@ -273,8 +297,10 @@ node test/manual/redundancia-muse.mjs durante   # fecha a aba quando ele começa
 
 ```
 time-ia/
-├── bin/time-ia.mjs        comando: abre a tela, envia tarefa, verifica contas
+├── bin/time-ia.mjs        comando: abre a tela, envia tarefa, verifica contas, atualiza
 ├── src/
+│   ├── anexos.mjs         anexos do painel e mídias do Muse gravados no disco
+│   ├── atualizar.mjs      atualização automática ao abrir (git pull só para a frente)
 │   ├── orquestra.mjs      modo Executar: o maestro + o atendente das chamadas entre IAs
 │   ├── mcp-time.mjs       MCP "time" (stdio): pedir_ao_gpt, perguntar_ao_muse, perguntar_ao_claude, etapa, recados
 │   ├── mesa.mjs           modo Debater: plano → contribuições → debate → entrega → revisão
@@ -321,6 +347,8 @@ Uma dependência só (`puppeteer-core`, para falar com o Chrome). Sem framework,
 | `❌ GPT  rode: codex login` | sem login | `codex login` |
 | Claude cobrando por API | chave exportada no terminal | o time já remove a chave; confira com `time-ia verificar` (deve mostrar o seu plano) |
 | porta 4747 ocupada | outro programa | mude `porta` no `time.config.local.json` |
+| "Há uma versão nova, mas você alterou arquivos" | você editou algum arquivo do Time de IA | guarde as mudanças (`git stash`) e rode `time-ia atualizar` |
+| Muse gerou imagem e não achei o arquivo | o download foi bloqueado | o link da mídia fica na resposta; o arquivo normal fica em `trabalho/<tarefa>/midia/` |
 
 ## ⚠️ Limites e termos de uso
 
