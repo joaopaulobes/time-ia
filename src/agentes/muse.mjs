@@ -10,11 +10,12 @@
 //   página sem caixa de mensagem    → recarrega; se continuar, traz a aba para frente e espera o login
 //   aba caiu no meio da resposta    → reabre e RETOMA a mesma resposta pela marca (não reenvia)
 //   mensagem não chegou             → envia de novo
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { homedir, platform } from 'node:os';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { extensaoDoTipo } from '../anexos.mjs';
 
 export const SELETORES = {
   url: 'https://muse.ai/',
@@ -27,7 +28,8 @@ export const AJUSTES = {
   esperaChrome: 40000,    // quanto esperar o Chrome abrir e aceitar conexão
   esperaPagina: 20000,    // quanto esperar a caixa de mensagem aparecer
   esperaLogin: 180000,    // quanto esperar a pessoa logar, se o Muse pedir
-  confirmaEnvio: 8000,    // quanto esperar a nossa mensagem aparecer na conversa
+  confirmaEnvio: 20000,   // quanto esperar a nossa mensagem aparecer na conversa
+  midiaMin: 160,          // imagem menor que isso (px) é ícone/avatar, não mídia gerada
 };
 
 const PASTAS_CHROME = {
@@ -104,17 +106,27 @@ async function garantirAba(avisar, { esperarLogin = true } = {}) {
 }
 
 // Roda no navegador: o texto que veio DEPOIS da nossa mensagem (achada pela marca única).
-function lerResposta(sel, marca) {
+// Também junta as mídias da resposta (imagens geradas, vídeos, áudios, links de download).
+export function lerResposta(sel, marca, minimo = 160) {
   const els = [...document.querySelectorAll(sel)];
   let i = -1;
   els.forEach((e, k) => { if (e.innerText.includes(marca)) i = k; });
-  if (i < 0) return { achou: false, texto: '' };
-  return { achou: true, texto: els.slice(i + 1).map(e => e.innerText.trim()).filter(Boolean).join('\n\n') };
+  if (i < 0) return { achou: false, texto: '', midias: [] };
+  const depois = els.slice(i + 1);
+  const midias = [];
+  const por = (src, tipo) => { if (src && !src.startsWith('data:image/svg') && !midias.some(m => m.src === src)) midias.push({ src, tipo }); };
+  for (const e of depois) {
+    for (const img of e.querySelectorAll('img')) if (Math.max(img.naturalWidth, img.width) >= minimo) por(img.currentSrc || img.src, 'imagem');
+    for (const v of e.querySelectorAll('video')) por(v.currentSrc || v.src || v.querySelector('source')?.src, 'video');
+    for (const a of e.querySelectorAll('audio')) por(a.currentSrc || a.src || a.querySelector('source')?.src, 'audio');
+    for (const a of e.querySelectorAll('a[download]')) por(a.href, 'arquivo');
+  }
+  return { achou: true, texto: depois.map(e => e.innerText.trim()).filter(Boolean).join('\n\n'), midias };
 }
 
-const ler = (aba, marca) => aba.evaluate(lerResposta, SELETORES.mensagem, marca);
+const ler = (aba, marca) => aba.evaluate(lerResposta, SELETORES.mensagem, marca, AJUSTES.midiaMin);
 
-async function enviar(aba, texto, marca) {
+async function enviar(aba, texto, marca, aoEnviar = () => {}) {
   await aba.evaluate((sel, valor) => {
     const t = document.querySelector(sel);
     const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
@@ -125,6 +137,7 @@ async function enviar(aba, texto, marca) {
   await espera(300);
   await aba.focus(SELETORES.caixa);
   await aba.keyboard.press('Enter');
+  aoEnviar(); // a partir daqui, nova tentativa confere a marca antes de reenviar (evita mensagem duplicada)
   const ate = Date.now() + AJUSTES.confirmaEnvio;
   while (Date.now() < ate) {
     await espera(500);
@@ -135,24 +148,26 @@ async function enviar(aba, texto, marca) {
 
 async function esperarResposta(aba, marca, { aoEscrever, tempoMax, quietude }) {
   const inicio = Date.now();
-  let ultimo = '', mudou = Date.now();
+  let ultimo = '', mudou = Date.now(), r = { texto: '', midias: [] };
   while (Date.now() - inicio < tempoMax) {
     await espera(800);
-    const atual = (await ler(aba, marca)).texto || '';
-    if (atual !== ultimo) { ultimo = atual; mudou = Date.now(); aoEscrever(atual); }
-    else if (atual && Date.now() - mudou > quietude) return atual;
+    r = await ler(aba, marca);
+    // resposta só com imagem/vídeo também conta (antes ficava esperando texto até estourar o tempo)
+    const atual = (r.texto || '') + r.midias.map(m => `\n[${m.tipo}] ${m.src}`).join('');
+    if (atual !== ultimo) { ultimo = atual; mudou = Date.now(); if (r.texto) aoEscrever(r.texto); }
+    else if (atual && Date.now() - mudou > quietude) return r;
   }
-  if (ultimo) return ultimo;
+  if (ultimo) return r;
   throw Object.assign(new Error('o Muse não respondeu a tempo (veja se ele pediu aprovação na aba)'), { fatal: true });
 }
 
-export function perguntarAoMuse(prompt, { aoEscrever = () => {}, aoAgir = () => {}, tempoMax = 300000, quietude = 7000 } = {}) {
-  const tarefa = fila.then(() => executar(prompt, { aoEscrever, aoAgir, tempoMax, quietude }));
+export function perguntarAoMuse(prompt, { aoEscrever = () => {}, aoAgir = () => {}, tempoMax = 600000, quietude = 7000, pasta } = {}) {
+  const tarefa = fila.then(() => executar(prompt, { aoEscrever, aoAgir, tempoMax, quietude, pasta }));
   fila = tarefa.catch(() => {});
   return tarefa;
 }
 
-async function executar(prompt, { aoEscrever, aoAgir, tempoMax, quietude }) {
+async function executar(prompt, { aoEscrever, aoAgir, tempoMax, quietude, pasta }) {
   const marca = `#time-${Date.now().toString(36)}`;
   const texto = `${prompt}\n\n${marca}`;
   let enviado = false;
@@ -162,10 +177,12 @@ async function executar(prompt, { aoEscrever, aoAgir, tempoMax, quietude }) {
       if (enviado && (await ler(aba, marca)).achou) aoAgir('mensagem já estava lá: retomando a resposta');
       else {
         if (enviado) aoAgir('a mensagem se perdeu: enviando de novo');
-        await enviar(aba, texto, marca);
-        enviado = true;
+        await enviar(aba, texto, marca, () => { enviado = true; });
       }
-      return await esperarResposta(aba, marca, { aoEscrever, tempoMax, quietude });
+      const r = await esperarResposta(aba, marca, { aoEscrever, tempoMax, quietude });
+      if (!r.midias.length) return r.texto;
+      const salvos = pasta ? await baixarMidias(aba, r.midias, pasta, aoAgir) : [];
+      return juntarMidias(r.texto, r.midias, salvos);
     } catch (e) {
       if (e.fatal || n >= AJUSTES.tentativas) throw e;
       aoAgir(`falha (${String(e.message).split('\n')[0].slice(0, 70)}): tentativa ${n + 1} de ${AJUSTES.tentativas}`);
@@ -181,4 +198,36 @@ export async function museDisponivel({ abrir = true, esperarLogin = false, avisa
     await garantirAba(avisar, { esperarLogin });
     return true;
   } catch { return false; }
+}
+
+// Baixa as mídias de dentro da aba (com o login do dono) e grava em <pasta>/midia.
+async function baixarMidias(aba, midias, pasta, aoAgir) {
+  const destino = join(pasta, 'midia');
+  await mkdir(destino, { recursive: true });
+  const salvos = [];
+  for (const [i, m] of midias.entries()) {
+    try {
+      const r = await aba.evaluate(async src => {
+        const resp = await fetch(src);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        const b64 = await new Promise((ok, falha) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = falha; f.readAsDataURL(blob); });
+        return { tipo: blob.type, b64 };
+      }, m.src);
+      const ext = extensaoDoTipo(r.tipo) || ({ imagem: '.png', video: '.mp4', audio: '.mp3' }[m.tipo] || '.bin');
+      const caminho = join(destino, `muse-${Date.now().toString(36)}-${i + 1}${ext}`);
+      await writeFile(caminho, Buffer.from(r.b64, 'base64'));
+      salvos[i] = caminho;
+      aoAgir(`salvou ${m.tipo} › ${caminho.split(/[\\/]/).pop()}`);
+    } catch (e) {
+      aoAgir(`não consegui baixar ${m.tipo} (${String(e.message).slice(0, 60)}): fica o link`);
+    }
+  }
+  return salvos;
+}
+
+// Texto final: a resposta do Muse + onde ficou cada mídia (arquivo no disco ou link).
+export function juntarMidias(texto, midias, salvos = []) {
+  const linhas = midias.map((m, i) => `- ${m.tipo}: ${salvos[i] || m.src}`);
+  return `${texto || '(o Muse respondeu só com mídia)'}\n\n🎞️ Mídias geradas pelo Muse${salvos.some(Boolean) ? ' (salvas no disco)' : ''}:\n${linhas.join('\n')}`.trim();
 }

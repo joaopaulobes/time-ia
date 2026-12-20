@@ -31,9 +31,10 @@ export function argsMcpCodex(servidores = {}) {
 }
 
 export async function falarGpt(prompt, {
-  pasta, modelo, sandbox = 'read-only', rede = false, mcp, tempoMax, aoEscrever = () => {}, aoAgir = () => {},
+  pasta, modelo, sandbox = 'read-only', rede = false, mcp, tempoMax, imagens = [], aoEscrever = () => {}, aoAgir = () => {},
 }) {
-  const args = ['exec', '--json', '--skip-git-repo-check', '--ephemeral', '-s', sandbox, '-c', 'approval_policy="never"', '-C', pasta];
+  // -i aceita vários valores: fica logo depois de `exec`, e a flag seguinte fecha a lista (o `-` final é o prompt)
+  const args = ['exec', ...imagens.flatMap(img => ['-i', img]), '--json', '--skip-git-repo-check', '--ephemeral', '-s', sandbox, '-c', 'approval_policy="never"', '-C', pasta];
   if (sandbox === 'workspace-write' && rede) args.push('-c', 'sandbox_workspace_write.network_access=true');
   if (mcp) args.push(...argsMcpCodex(mcp));
   if (modelo) args.push('-m', modelo);

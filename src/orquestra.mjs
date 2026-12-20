@@ -58,20 +58,29 @@ export async function atenderFerramenta({ de, prof = 1, nome, args = {} }, { con
     for (const t of r) emitir({ tipo: 'fala', agente: 'voce', fase: 'recado', texto: t });
     return `\n\n📌 RECADO DO DONO (leve em conta agora):\n${r.map(t => `- ${t}`).join('\n')}`;
   };
+  // Uma falha logo no começo (CLI que não subiu, aba que piscou) ganha mais uma chance
+  // sozinha; falha depois de muito trabalho não se repete (poderia duplicar edições).
   const vez = async (agente, chave, fase, fn) => {
-    const t0 = Date.now();
-    emitir({ tipo: 'inicio', agente, chave, fase });
-    try {
-      const texto = await fn({
-        aoEscrever: t => emitir({ tipo: 'parcial', agente, chave, fase, texto: t }),
-        aoAgir: t => emitir({ tipo: 'acao', agente, chave, fase, texto: t }),
-      });
-      if (!texto) throw new Error('resposta vazia');
-      emitir({ tipo: 'fim', agente, chave, fase, texto, ms: Date.now() - t0 });
-      return texto;
-    } catch (e) {
-      emitir({ tipo: 'erro', agente, chave, fase, texto: e.message });
-      throw e;
+    for (let tentativa = 1; ; tentativa++) {
+      const t0 = Date.now();
+      emitir({ tipo: 'inicio', agente, chave, fase });
+      try {
+        const texto = await fn({
+          aoEscrever: t => emitir({ tipo: 'parcial', agente, chave, fase, texto: t }),
+          aoAgir: t => emitir({ tipo: 'acao', agente, chave, fase, texto: t }),
+        });
+        if (!texto) throw new Error('resposta vazia');
+        emitir({ tipo: 'fim', agente, chave, fase, texto, ms: Date.now() - t0 });
+        return texto;
+      } catch (e) {
+        const rapida = Date.now() - t0 < (config.janelaDeNovaTentativa ?? 90000);
+        if (tentativa < 2 && rapida && !e.fatal) {
+          emitir({ tipo: 'acao', agente, chave, fase, texto: `falhou (${String(e.message).split('\n')[0].slice(0, 70)}): tentando de novo` });
+          continue;
+        }
+        emitir({ tipo: 'erro', agente, chave, fase, texto: e.message });
+        throw e;
+      }
     }
   };
 
@@ -102,7 +111,8 @@ export async function atenderFerramenta({ de, prof = 1, nome, args = {} }, { con
       case 'perguntar_ao_muse': {
         if (!ativo('muse')) return { erro: 'O Muse está desligado neste time. Siga sem ele.' };
         emitir({ tipo: 'mensagem', de, para: 'muse', texto: resumo(args.pergunta) });
-        const texto = await vez('muse', 'muse', 'consultar', o => deps.muse(P.perguntaAoMuse(NOMES[de], args.pergunta), o));
+        // pasta: imagens e vídeos que o Muse gerar são baixados para <sessão>/midia
+        const texto = await vez('muse', 'muse', 'consultar', o => deps.muse(P.perguntaAoMuse(NOMES[de], args.pergunta), { ...o, pasta: sessao.pasta }));
         emitir({ tipo: 'mensagem', de: 'muse', para: de, texto: 'respondeu' });
         return { texto: texto + recados() };
       }

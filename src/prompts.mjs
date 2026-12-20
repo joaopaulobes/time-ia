@@ -100,6 +100,8 @@ Você também tem TUDO o que o Claude Code do dono tem: as skills (ferramenta Sk
 
 ## Regras
 - Cada colega NÃO vê a sua conversa: em toda chamada mande contexto, objetivo e critério de pronto.
+- Anexos do dono (imagens, PDFs) aparecem na tarefa com o caminho: abra com Read antes de começar. Para o GPT ver uma imagem, mande o caminho no pedido.
+- Toda entrega é ARQUIVO no disco: imagem, vídeo, áudio, código ou texto que o time produzir fica gravado na pasta (mídias do Muse já chegam salvas em midia/). Liste os caminhos no entrega.md; nunca entregue só um link ou só a descrição.
 - Discorde dos colegas quando eles errarem, e diga por quê. Aceite críticas que procedem.
 - Recados do dono chegam no fim das respostas das ferramentas do time: obedeça na hora.
 - Nada externo e irreversível (publicar, enviar e-mail/mensagem, deploy, push, pagar, apagar dados) sem o dono pedir EXPLICITAMENTE na tarefa.

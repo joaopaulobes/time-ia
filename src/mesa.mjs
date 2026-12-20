@@ -31,12 +31,16 @@ export function montarAta(ata, nomes, limite = 14000) {
   return partes.join('\n\n');
 }
 
-export async function rodarMesa({ tarefa, config, falar, emitir, pasta, intervencoes = [], reanimar = async () => false }) {
+export async function rodarMesa({ tarefa, config, falar, emitir, pasta, intervencoes = [], reanimar = async () => false, imagens = [] }) {
   const agentes = Object.entries(config.agentes).filter(([, a]) => a.ativo).map(([id, a]) => ({ id, ...a }));
   const nomes = Object.fromEntries([['voce', 'Você'], ...agentes.map(a => [a.id, a.nome])]);
   const coord = agentes.find(a => a.id === config.coordenador) || agentes[0];
   const revisor = agentes.find(a => a.id === config.revisor && a.id !== coord.id);
   const fora = new Set();
+  // anexos de imagem: o Claude ganha a ferramenta de leitura, o GPT recebe as imagens direto
+  const verAnexos = (a, opcoes) => !imagens.length ? {}
+    : a.id === 'claude' ? { ferramentas: [...new Set(['Read', ...(opcoes.ferramentas || [])])] }
+    : a.id === 'gpt' ? { imagens } : {};
   const ata = [];
   const presentes = () => agentes.filter(a => !fora.has(a.id));
 
@@ -54,7 +58,7 @@ export async function rodarMesa({ tarefa, config, falar, emitir, pasta, interven
     emitir({ tipo: 'inicio', agente: a.id, fase });
     try {
       const texto = await falar(a.id, prompt, {
-        pasta, modelo: a.modelo, ...opcoes,
+        pasta, modelo: a.modelo, ...opcoes, ...verAnexos(a, opcoes),
         aoEscrever: t => emitir({ tipo: 'parcial', agente: a.id, fase, texto: t }),
         aoAgir: t => emitir({ tipo: 'acao', agente: a.id, fase, texto: t }),
       });
