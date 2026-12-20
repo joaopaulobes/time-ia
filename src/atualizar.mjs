@@ -17,7 +17,7 @@ const npm = (pasta, args) => new Promise((ok, falha) =>
     e => e ? falha(e) : ok()));
 
 // Arquivos que o próprio uso cria e que não contam como "alteração local".
-const IGNORAR = [/^trabalho\//, /^time\.config\.local\.json$/, /^node_modules\//];
+const IGNORAR = [/^trabalho\//, /^time\.config\.local\.json$/, /^node_modules(\/|$)/];
 
 export async function verificarAtualizacao({ pasta = RAIZ, ramo = 'main', aplicar = true, instalar = npm } = {}) {
   if (!existsSync(join(pasta, '.git'))) return { estado: 'sem-git' };
