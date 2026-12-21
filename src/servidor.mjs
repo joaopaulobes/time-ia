@@ -1,5 +1,6 @@
 // Servidor local: entrega a tela, recebe tarefas e transmite tudo ao vivo (SSE).
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { readFile, readdir, mkdir, appendFile, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { execFile } from 'node:child_process';
@@ -15,6 +16,7 @@ import { salvarAnexos, textoDosAnexos, ehImagem } from './anexos.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sh = executar;
+const VERSAO = JSON.parse(readFileSync(join(RAIZ, 'package.json'), 'utf8')).version;
 
 export async function carregarConfig() {
   const base = JSON.parse(await readFile(join(RAIZ, 'time.config.json'), 'utf8'));
@@ -79,8 +81,9 @@ export async function verificar({ muse = true } = {}) {
 const slug = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'tarefa';
 const carimbo = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
 
-export async function iniciarServidor({ aoEvento = () => {} } = {}) {
+export async function iniciarServidor({ aoEvento = () => {}, porta } = {}) {
   const config = await carregarConfig();
+  if (porta) config.porta = porta;
   const clientes = new Set();
   let sessao = null; // { eventos, intervencoes, rodando }
   let status = null;
@@ -109,7 +112,7 @@ export async function iniciarServidor({ aoEvento = () => {} } = {}) {
 
   async function comecar(tarefa, { modo, projeto, anexos = [] } = {}) {
     if (sessao?.rodando) throw new Error('O time ainda está trabalhando na tarefa anterior.');
-    const atual = configDaSessao = await carregarConfig();
+    const atual = configDaSessao = { ...(await carregarConfig()), porta: config.porta };
     modo = modo === 'debater' ? 'debater' : modo === 'executar' ? 'executar' : atual.modoPadrao;
     if (projeto) {
       projeto = expandir(projeto);
@@ -148,6 +151,7 @@ export async function iniciarServidor({ aoEvento = () => {} } = {}) {
         req.on('close', () => { clientes.delete(res); clearInterval(ping); });
         return;
       }
+      if (req.method === 'GET' && url.pathname === '/quem') return json(res, 200, { app: 'time-ia', versao: VERSAO });
       if (req.method === 'GET' && url.pathname === '/status') {
         if (!status || url.searchParams.has('novo')) status = await verificar();
         return json(res, 200, status);

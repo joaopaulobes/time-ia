@@ -64,7 +64,12 @@ if (args[0] === 'verificar') {
 }
 
 const config = await carregarConfig();
-const aberto = await fetch(`http://127.0.0.1:${config.porta}/status`).then(() => true).catch(() => false);
+const { escolherPorta } = await import('../src/porta.mjs');
+let aberto;
+try {
+  // outro programa na 4747 não é o time: segue para a próxima porta livre
+  ({ porta: config.porta, aberto } = await escolherPorta(config.porta, { faixa: process.env.TIME_PORTA ? 1 : undefined }));
+} catch (e) { console.error(`❌ ${e.message}`); process.exit(1); }
 const url = `http://127.0.0.1:${config.porta}`;
 const tarefa = args.join(' ').trim();
 
@@ -79,6 +84,7 @@ if (aberto) {
 }
 
 const { comecar } = await iniciarServidor({
+  porta: config.porta,
   aoEvento: ev => {
     const quem = ev.agente ? `${COR[ev.agente] || ''}${NOME[ev.agente] || ev.agente}${R}` : '';
     if (ev.tipo === 'fase') console.log(`\n${CINZA}── ${ev.fase.toUpperCase()} ──${R}`);
