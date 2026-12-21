@@ -1,6 +1,6 @@
 {
   "name": "time-ia",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Claude, GPT e Muse trabalhando juntos como um time, usando as suas próprias contas",
   "scripts": {
     "start": "node bin/time-ia.mjs",
